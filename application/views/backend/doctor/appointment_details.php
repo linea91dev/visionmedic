@@ -487,11 +487,11 @@ var app = '<?php echo base64_decode($id_);?>';
                                         <?php foreach ($kera_eyes as $eye => $eye_label): ?>
                                         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
                                             <b style="width:28px;"><?php echo $eye_label; ?></b>
-                                            <input class="form-control" style="width:90px;" onchange="updateConsulta('ar_<?php echo $eye; ?>_esf',<?php echo $aid; ?>,this.value)" value="<?php echo $details['ar_'.$eye.'_esf']; ?>">
+                                            <input id="ar_<?php echo $eye; ?>_esf_<?php echo $aid; ?>" class="form-control" style="width:90px;" onchange="updateConsulta('ar_<?php echo $eye; ?>_esf',<?php echo $aid; ?>,this.value)" value="<?php echo $details['ar_'.$eye.'_esf']; ?>">
                                             <span>-</span>
-                                            <input class="form-control" style="width:90px;" onchange="updateConsulta('ar_<?php echo $eye; ?>_cil',<?php echo $aid; ?>,this.value)" value="<?php echo $details['ar_'.$eye.'_cil']; ?>">
+                                            <input id="ar_<?php echo $eye; ?>_cil_<?php echo $aid; ?>" class="form-control" style="width:90px;" onchange="updateConsulta('ar_<?php echo $eye; ?>_cil',<?php echo $aid; ?>,this.value)" value="<?php echo $details['ar_'.$eye.'_cil']; ?>">
                                             <span>x</span>
-                                            <input class="form-control" style="width:90px;" onchange="updateConsulta('ar_<?php echo $eye; ?>_eje',<?php echo $aid; ?>,this.value)" value="<?php echo $details['ar_'.$eye.'_eje']; ?>">
+                                            <input id="ar_<?php echo $eye; ?>_eje_<?php echo $aid; ?>" class="form-control" style="width:90px;" onchange="updateConsulta('ar_<?php echo $eye; ?>_eje',<?php echo $aid; ?>,this.value)" value="<?php echo $details['ar_'.$eye.'_eje']; ?>">
                                             <label style="width:90px;margin:0;"><input type="checkbox" <?php echo $details['ar_'.$eye.'_nomarca'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('ar_<?php echo $eye; ?>_nomarca',<?php echo $aid; ?>,this.checked ? '1' : '0')"></label>
                                             <?php if ($eye == 'od'): ?>
                                             <input class="form-control" style="width:90px;" onchange="updateConsulta('ar_od_dip',<?php echo $aid; ?>,this.value)" value="<?php echo $details['ar_od_dip']; ?>">
@@ -624,18 +624,18 @@ var app = '<?php echo base64_decode($id_);?>';
                                                                 <td><input class="form-control" onchange="updateConsulta('lens_os_add',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['lens_os_add'];?>"></td>
                                                             </tr>
                                                             <tr>
-                                                                <td rowspan="2"><b>Ref. Objetiva</b></td>
+                                                                <td rowspan="2"><b>Ref. Objetiva</b><button type="button" class="btn btn-info btn-sm" style="display:block;margin-top:6px;" onclick="copiarAutorrefractometro(<?php echo $details['appointment_id']; ?>)">Copiar AR</button></td>
                                                                 <td>OD</td>
-                                                                <td><input class="form-control" onchange="updateConsulta('ro_od_esf',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['ro_od_esf'];?>"></td>
-                                                                <td><input class="form-control" onchange="updateConsulta('ro_od_cil',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['ro_od_cil'];?>"></td>
-                                                                <td><input class="form-control" onchange="updateConsulta('ro_od_eje',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['ro_od_eje'];?>"></td>
+                                                                <td><input id="ro_od_esf_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('ro_od_esf',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['ro_od_esf'];?>"></td>
+                                                                <td><input id="ro_od_cil_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('ro_od_cil',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['ro_od_cil'];?>"></td>
+                                                                <td><input id="ro_od_eje_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('ro_od_eje',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['ro_od_eje'];?>"></td>
                                                                 <td><input class="form-control" onchange="updateConsulta('ro_od_add',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['ro_od_add'];?>"></td>
                                                             </tr>
                                                             <tr>
                                                                 <td>OS</td>
-                                                                <td><input class="form-control" onchange="updateConsulta('ro_os_esf',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['ro_os_esf'];?>"></td>
-                                                                <td><input class="form-control" onchange="updateConsulta('ro_os_cil',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['ro_os_cil'];?>"></td>
-                                                                <td><input class="form-control" onchange="updateConsulta('ro_os_eje',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['ro_os_eje'];?>"></td>
+                                                                <td><input id="ro_os_esf_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('ro_os_esf',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['ro_os_esf'];?>"></td>
+                                                                <td><input id="ro_os_cil_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('ro_os_cil',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['ro_os_cil'];?>"></td>
+                                                                <td><input id="ro_os_eje_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('ro_os_eje',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['ro_os_eje'];?>"></td>
                                                                 <td><input class="form-control" onchange="updateConsulta('ro_os_add',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['ro_os_add'];?>"></td>
                                                             </tr>
                                                             <tr>
@@ -756,6 +756,36 @@ var app = '<?php echo base64_decode($id_);?>';
                                     <?php endif; ?>
                                 </div>
                                 <script>
+                                if (typeof window.copiarAutorrefractometro !== 'function') {
+                                    window.copiarAutorrefractometro = function(appId) {
+                                        var ojos = ['od', 'os'];
+                                        var partes = ['esf', 'cil', 'eje'];
+                                        var pendientes = 0;
+                                        ojos.forEach(function(ojo) {
+                                            partes.forEach(function(parte) {
+                                                var origen = document.getElementById('ar_' + ojo + '_' + parte + '_' + appId);
+                                                var destino = document.getElementById('ro_' + ojo + '_' + parte + '_' + appId);
+                                                if (!origen || !destino) return;
+                                                destino.value = origen.value;
+                                                pendientes++;
+                                                $.ajax({
+                                                    url: base_url + 'doctor/patient_app',
+                                                    type: 'post',
+                                                    data: { cl: 'ro_' + ojo + '_' + parte, id: appId, value: origen.value },
+                                                    complete: function() {
+                                                        pendientes--;
+                                                        if (pendientes === 0 && typeof Swal !== 'undefined') {
+                                                            Swal.mixin({ toast: true, position: 'top-right', showConfirmButton: false, timer: 2500 }).fire({
+                                                                type: 'success',
+                                                                title: 'Refracción objetiva actualizada'
+                                                            });
+                                                        }
+                                                    }
+                                                });
+                                            });
+                                        });
+                                    };
+                                }
                                 if (typeof window.sendFondoDetalle !== 'function') {
                                     window.sendFondoDetalle = function(appointment_id) {
                                         Swal.fire({
