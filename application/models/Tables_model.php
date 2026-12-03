@@ -734,6 +734,7 @@ class Tables_model extends CI_Model
             $sub_array[] = '<div class="dropdown"><div class="dropdown-toggle" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="batch-icon-ellipsis" style="color:#3634a9;font-size: 20px;"></i>
                             </div>
                             <div class="dropdown-menu" aria-labelledby="dropdownMenuButton"><a class="dropdown-item" href="javascript:void(0);" onclick="modal_lg(\''.base_url().'modal/popup/modal_inventory/'.$row->product_id.'\');">Editar</a>
+                                <a class="dropdown-item" href="javascript:void(0);" onclick="modal_lg(\''.base_url().'modal/popup/modal_barcode/'.$row->product_id.'\');">Código de barras</a>
                                 <a class="dropdown-item" href="javascript:void(0);" onclick="delete_inventory(\''.$row->product_id.'\')">Eliminar</a></div>
                             </div>';
             $data[] = $sub_array; 

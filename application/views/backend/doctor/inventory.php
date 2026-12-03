@@ -27,6 +27,7 @@
                 <div class="title-header"><br>
 		            <h3 class="module-title">Control de inventario</h3>
 		            <a class="add-buton pull-right" href="javascript:void(0);" data-toggle="modal" data-target="#1new_product">+ Nuevo Producto</a>
+		            <a class="add-buton pull-right" style="margin-right:10px;background:#217346;" href="<?php echo base_url();?>doctor/inventory/export">Exportar a Excel</a>
 		        </div>
             </div>
             <div class="col-md-12">

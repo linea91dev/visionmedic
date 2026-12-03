@@ -838,6 +838,13 @@ class Staff extends Drive
              $this->session->set_flashdata('flash_message' , "Producto eliminado correctamente.");
              redirect(base_url() . 'staff/inventory/', 'refresh');
          }
+
+         if($param1 == 'barcode')
+         {
+             $page_data['product_id'] = $param2;
+             $this->load->view('backend/doctor/print_barcode', $page_data);
+             return;
+         }
          
          
          $page_data['page_name']   = 'inventory';

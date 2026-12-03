@@ -1354,6 +1354,60 @@ class Doctor extends Drive
             $this->session->set_flashdata('flash_message' , "Producto eliminado correctamente.");
             redirect(base_url() . 'doctor/inventory/', 'refresh');
         }
+
+        if($param1 == 'export')
+        {
+            $this->db->select('product.code, product.name, product.expiration_date, product.cost, product.price, product.stock, product.amount_alert, category.name AS category_name', false);
+            $this->db->from('product');
+            $this->db->join('category', 'category.category_id = product.category_id', 'left');
+            $this->db->where('product.clinic_id', $this->session->userdata('current_clinic'));
+            $this->db->order_by('product.name', 'ASC');
+            $products = $this->db->get()->result_array();
+
+            $xml = function($value) {
+                return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+            };
+            $cell = function($value, $type) use ($xml) {
+                return '<Cell><Data ss:Type="'.$type.'">'.$xml($value).'</Data></Cell>';
+            };
+            $rows = '<Row>';
+            foreach (array('Codigo', 'Nombre del producto', 'Vencimiento', 'Categoria', 'Costo', 'Precio', 'Stock', 'Disponibilidad') as $header) {
+                $rows .= $cell($header, 'String');
+            }
+            $rows .= '</Row>';
+            foreach ($products as $row) {
+                if ($row['stock'] <= 0) {
+                    $disponibilidad = 'Agotado';
+                } elseif ($row['stock'] <= $row['amount_alert']) {
+                    $disponibilidad = 'En alerta';
+                } else {
+                    $disponibilidad = 'Disponible';
+                }
+                $rows .= '<Row>';
+                $rows .= $cell($row['code'], 'String');
+                $rows .= $cell($row['name'], 'String');
+                $rows .= $cell($row['expiration_date'], 'String');
+                $rows .= $cell($row['category_name'], 'String');
+                $rows .= $cell(number_format((float) $row['cost'], 2, '.', ''), 'Number');
+                $rows .= $cell(number_format((float) $row['price'], 2, '.', ''), 'Number');
+                $rows .= $cell((int) $row['stock'], 'Number');
+                $rows .= $cell($disponibilidad, 'String');
+                $rows .= '</Row>';
+            }
+            $book = '<?xml version="1.0" encoding="UTF-8"?>'
+                .'<?mso-application progid="Excel.Sheet"?>'
+                .'<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'
+                .'<Worksheet ss:Name="Inventario"><Table>'.$rows.'</Table></Worksheet></Workbook>';
+            force_download('inventario_'.date('Y-m-d').'.xls', $book);
+            return;
+        }
+
+        if($param1 == 'barcode')
+        {
+            $page_data['product_id'] = $param2;
+            $this->load->view('backend/doctor/print_barcode', $page_data);
+            return;
+        }
         
         
         $page_data['page_name']   = 'inventory';
