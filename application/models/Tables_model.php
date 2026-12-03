@@ -158,7 +158,8 @@ class Tables_model extends CI_Model
             
             elseif($table == 'inventory')
             {
-                $this->db->like("name", $_POST["search"]["value"]);  
+                $search = $this->db->escape_like_str($_POST["search"]["value"]);
+                $this->db->where("(name LIKE '%".$search."%' OR code LIKE '%".$search."%')", null, false);
             }
             
             elseif($table == 'categories')

@@ -14,7 +14,7 @@
                         continue;
                     ?>
                         <option value="<?php echo $row['product_id'];?>" <?php if($stock_quantity == 0) echo 'disabled';?>>
-                            <?php echo $this->db->get_where('product' , array('product_id' => $row['product_id']))->row()->name; ?>
+                            <?php echo ($row['code'] != '' ? htmlspecialchars($row['code']).' — ' : '').htmlspecialchars($row['name']); ?>
                             <?php if($stock_quantity == 0) echo '[' . "Sin existencias" . ']';?> </option>
                         <?php endforeach;?>
                     </select>

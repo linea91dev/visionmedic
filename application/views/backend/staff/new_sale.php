@@ -85,7 +85,7 @@
                                             $stock_quantity = $row['stock'];
                                         ?>
                                             <option value="<?php echo $row['product_id'];?>" <?php if($stock_quantity == 0) echo 'disabled';?>>
-                                                <?php echo  $row['name']; ?>
+                                                <?php echo ($row['code'] != '' ? htmlspecialchars($row['code']).' — ' : '').htmlspecialchars($row['name']); ?>
                                                 <?php if($stock_quantity == 0) echo '[' . "Sin existencias" . ']';?>
                                             </option>
                                         <?php endforeach;?>
