@@ -641,32 +641,32 @@ var app = '<?php echo base64_decode($id_);?>';
                                                             <tr>
                                                                 <td rowspan="2"><b>Ref. Subjetiva</b></td>
                                                                 <td>OD</td>
-                                                                <td><input class="form-control" onchange="updateConsulta('rs_od_esf',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rs_od_esf'];?>"></td>
-                                                                <td><input class="form-control" onchange="updateConsulta('rs_od_cil',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rs_od_cil'];?>"></td>
-                                                                <td><input class="form-control" onchange="updateConsulta('rs_od_eje',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rs_od_eje'];?>"></td>
-                                                                <td><input class="form-control" onchange="updateConsulta('rs_od_add',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rs_od_add'];?>"></td>
+                                                                <td><input id="rs_od_esf_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('rs_od_esf',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rs_od_esf'];?>"></td>
+                                                                <td><input id="rs_od_cil_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('rs_od_cil',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rs_od_cil'];?>"></td>
+                                                                <td><input id="rs_od_eje_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('rs_od_eje',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rs_od_eje'];?>"></td>
+                                                                <td><input id="rs_od_add_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('rs_od_add',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rs_od_add'];?>"></td>
                                                             </tr>
                                                             <tr>
                                                                 <td>OS</td>
-                                                                <td><input class="form-control" onchange="updateConsulta('rs_os_esf',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rs_os_esf'];?>"></td>
-                                                                <td><input class="form-control" onchange="updateConsulta('rs_os_cil',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rs_os_cil'];?>"></td>
-                                                                <td><input class="form-control" onchange="updateConsulta('rs_os_eje',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rs_os_eje'];?>"></td>
-                                                                <td><input class="form-control" onchange="updateConsulta('rs_os_add',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rs_os_add'];?>"></td>
+                                                                <td><input id="rs_os_esf_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('rs_os_esf',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rs_os_esf'];?>"></td>
+                                                                <td><input id="rs_os_cil_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('rs_os_cil',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rs_os_cil'];?>"></td>
+                                                                <td><input id="rs_os_eje_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('rs_os_eje',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rs_os_eje'];?>"></td>
+                                                                <td><input id="rs_os_add_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('rs_os_add',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rs_os_add'];?>"></td>
                                                             </tr>
                                                             <tr>
-                                                                <td rowspan="2"><b>Ref. Final</b></td>
+                                                                <td rowspan="2"><b>Ref. Final</b><button type="button" class="btn btn-info btn-sm" style="display:block;margin-top:6px;" onclick="copiarSubjetivaAFinal(<?php echo $details['appointment_id']; ?>)">Copiar subjetiva</button></td>
                                                                 <td>OD</td>
-                                                                <td><input class="form-control" onchange="updateConsulta('rf_od_esf',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rf_od_esf'];?>"></td>
-                                                                <td><input class="form-control" onchange="updateConsulta('rf_od_cil',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rf_od_cil'];?>"></td>
-                                                                <td><input class="form-control" onchange="updateConsulta('rf_od_eje',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rf_od_eje'];?>"></td>
-                                                                <td><input class="form-control" onchange="updateConsulta('rf_od_add',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rf_od_add'];?>"></td>
+                                                                <td><input id="rf_od_esf_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('rf_od_esf',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rf_od_esf'];?>"></td>
+                                                                <td><input id="rf_od_cil_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('rf_od_cil',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rf_od_cil'];?>"></td>
+                                                                <td><input id="rf_od_eje_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('rf_od_eje',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rf_od_eje'];?>"></td>
+                                                                <td><input id="rf_od_add_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('rf_od_add',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rf_od_add'];?>"></td>
                                                             </tr>
                                                             <tr>
                                                                 <td>OS</td>
-                                                                <td><input class="form-control" onchange="updateConsulta('rf_os_esf',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rf_os_esf'];?>"></td>
-                                                                <td><input class="form-control" onchange="updateConsulta('rf_os_cil',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rf_os_cil'];?>"></td>
-                                                                <td><input class="form-control" onchange="updateConsulta('rf_os_eje',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rf_os_eje'];?>"></td>
-                                                                <td><input class="form-control" onchange="updateConsulta('rf_os_add',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rf_os_add'];?>"></td>
+                                                                <td><input id="rf_os_esf_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('rf_os_esf',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rf_os_esf'];?>"></td>
+                                                                <td><input id="rf_os_cil_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('rf_os_cil',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rf_os_cil'];?>"></td>
+                                                                <td><input id="rf_os_eje_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('rf_os_eje',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rf_os_eje'];?>"></td>
+                                                                <td><input id="rf_os_add_<?php echo $details['appointment_id']; ?>" class="form-control" onchange="updateConsulta('rf_os_add',<?php echo $details['appointment_id'] ?>,this.value)" value="<?php echo $details['rf_os_add'];?>"></td>
                                                             </tr>
                                                             <tr>
                                                                 <td rowspan="2"><b>Ref. Cicloplégica</b></td>
@@ -778,6 +778,36 @@ var app = '<?php echo base64_decode($id_);?>';
                                                             Swal.mixin({ toast: true, position: 'top-right', showConfirmButton: false, timer: 2500 }).fire({
                                                                 type: 'success',
                                                                 title: 'Refracción objetiva actualizada'
+                                                            });
+                                                        }
+                                                    }
+                                                });
+                                            });
+                                        });
+                                    };
+                                }
+                                if (typeof window.copiarSubjetivaAFinal !== 'function') {
+                                    window.copiarSubjetivaAFinal = function(appId) {
+                                        var ojos = ['od', 'os'];
+                                        var partes = ['esf', 'cil', 'eje', 'add'];
+                                        var pendientes = 0;
+                                        ojos.forEach(function(ojo) {
+                                            partes.forEach(function(parte) {
+                                                var origen = document.getElementById('rs_' + ojo + '_' + parte + '_' + appId);
+                                                var destino = document.getElementById('rf_' + ojo + '_' + parte + '_' + appId);
+                                                if (!origen || !destino) return;
+                                                destino.value = origen.value;
+                                                pendientes++;
+                                                $.ajax({
+                                                    url: base_url + 'doctor/patient_app',
+                                                    type: 'post',
+                                                    data: { cl: 'rf_' + ojo + '_' + parte, id: appId, value: origen.value },
+                                                    complete: function() {
+                                                        pendientes--;
+                                                        if (pendientes === 0 && typeof Swal !== 'undefined') {
+                                                            Swal.mixin({ toast: true, position: 'top-right', showConfirmButton: false, timer: 2500 }).fire({
+                                                                type: 'success',
+                                                                title: 'Refracción final actualizada'
                                                             });
                                                         }
                                                     }

@@ -101,7 +101,6 @@
                     <div class="nombre"><?php echo $n.'. '.htmlspecialchars($tx['nombre']); ?><?php if (trim($tx['cantidad']) != ''): ?> <span style="font-weight:400;">— <?php echo htmlspecialchars($tx['cantidad']); ?></span><?php endif; ?></div>
                     <?php
                         $linea = array();
-                        if (trim($tx['principio']) != '') $linea[] = $tx['principio'];
                         if (trim($tx['presentacion']) != '') $linea[] = $tx['presentacion'];
                         $uso = array();
                         if (trim($tx['dosis']) != '') $uso[] = 'Dosis: '.$tx['dosis'];
@@ -109,6 +108,7 @@
                         if (trim($tx['aplicacion']) != '') $uso[] = 'Aplicación: '.$tx['aplicacion'];
                         if (trim($tx['duracion']) != '') $uso[] = 'Duración: '.$tx['duracion'];
                     ?>
+                    <?php if (trim($tx['principio']) != ''): ?><div class="detalle"><b>Principio activo:</b> (<?php echo htmlspecialchars($tx['principio']); ?>)</div><?php endif; ?>
                     <?php if (count($linea) > 0): ?><div class="detalle"><?php echo htmlspecialchars(implode(' · ', $linea)); ?></div><?php endif; ?>
                     <?php if (count($uso) > 0): ?><div class="detalle"><?php echo htmlspecialchars(implode(' · ', $uso)); ?></div><?php endif; ?>
                 </div>
