@@ -6,11 +6,7 @@
     if (preg_match('/^\d{4}-\d{2}-\d{2}/', $fecha)) {
         $fecha = date('d/m/Y', strtotime($fecha));
     }
-    $plan_dx = array();
     $plan_tx = array();
-    if ($this->db->table_exists('appointment_plan_dx')) {
-        $plan_dx = $this->db->order_by('dx_id', 'ASC')->get_where('appointment_plan_dx', array('appointment_id' => $appointment_id))->result_array();
-    }
     if ($this->db->table_exists('appointment_plan_tx')) {
         $plan_tx = $this->db->order_by('tx_id', 'ASC')->get_where('appointment_plan_tx', array('appointment_id' => $appointment_id))->result_array();
     }
@@ -84,17 +80,6 @@
         <div class="dato paciente"><?php echo htmlspecialchars($paciente); ?></div>
         <div class="dato fecha"><?php echo htmlspecialchars($fecha); ?></div>
         <div class="dato rp">
-            <?php
-                $diagnosticos = array();
-                foreach ($plan_dx as $dx) {
-                    if (isset($dx['diagnosis']) && trim($dx['diagnosis']) != '') {
-                        $diagnosticos[] = $dx['diagnosis'];
-                    }
-                }
-            ?>
-            <?php if (count($diagnosticos) > 0): ?>
-            <p><b>Diagnóstico:</b> <?php echo htmlspecialchars(implode(', ', $diagnosticos)); ?></p>
-            <?php endif; ?>
             <?php $n = 0; foreach ($plan_tx as $tx): ?>
                 <?php if (!isset($tx['nombre']) || trim($tx['nombre']) == '') continue; $n++; ?>
                 <div class="med">
