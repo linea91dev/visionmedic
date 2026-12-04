@@ -44,6 +44,13 @@
             <label class="custom-control-label" for="customCheck5">Canceladas</label>
         </div>
     </li>
+    <li>
+        <div class="custom-control custom-radio">
+            <input <?php if ($page_name=="fondo_ojo"){ echo 'checked'; } ?> name="type" type="radio" class="custom-control-input" id="fondoOjo" onclick="window.location.href='<?php echo base_url();?>doctor/fondo_ojo/';">
+            <span class="badge badge-fondo pull-right"><?php echo $this->crud_model->count_fondo($doctor_id); ?></span>
+            <label class="custom-control-label" for="fondoOjo">Fondo de ojo</label>
+        </div>
+    </li>
 </ul>
 <style>
 .badge-fondo {
