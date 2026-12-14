@@ -799,17 +799,24 @@ var app = '<?php echo base64_decode($id_);?>';
                                         var ojos = ['od', 'os'];
                                         var partes = ['esf', 'cil', 'eje'];
                                         var pendientes = 0;
+                                        function conSignoCilindro(valor) {
+                                            var texto = (valor || '').replace(/^\s+|\s+$/g, '');
+                                            if (texto === '' || texto.charAt(0) === '-' || texto.charAt(0) === '+') return texto;
+                                            if (/^0+(\.0+)?$/.test(texto)) return texto;
+                                            return '-' + texto;
+                                        }
                                         ojos.forEach(function(ojo) {
                                             partes.forEach(function(parte) {
                                                 var origen = document.getElementById('ar_' + ojo + '_' + parte + '_' + appId);
                                                 var destino = document.getElementById('ro_' + ojo + '_' + parte + '_' + appId);
                                                 if (!origen || !destino) return;
-                                                destino.value = origen.value;
+                                                var valor = parte === 'cil' ? conSignoCilindro(origen.value) : origen.value;
+                                                destino.value = valor;
                                                 pendientes++;
                                                 $.ajax({
                                                     url: base_url + 'doctor/patient_app',
                                                     type: 'post',
-                                                    data: { cl: 'ro_' + ojo + '_' + parte, id: appId, value: origen.value },
+                                                    data: { cl: 'ro_' + ojo + '_' + parte, id: appId, value: valor },
                                                     complete: function() {
                                                         pendientes--;
                                                         if (pendientes === 0 && typeof Swal !== 'undefined') {
