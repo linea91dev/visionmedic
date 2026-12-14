@@ -727,20 +727,45 @@ var app = '<?php echo base64_decode($id_);?>';
                                         <b>Fondo de ojo</b>
                                         <?php
                                             $fondo_rows = array(
-                                                array('key' => 'oft_vitreo', 'label' => 'Vítreo'),
-                                                array('key' => 'oft_nervio_optico', 'label' => 'Nervio Óptico'),
-                                                array('key' => 'oft_retina_p_post', 'label' => 'Retina p. post.'),
-                                                array('key' => 'oft_retina_periferica', 'label' => 'Retina Periférica')
+                                                array('key' => 'oft_vitreo', 'label' => 'VÍTREO'),
+                                                array('key' => 'oft_nervio_optico', 'label' => 'NERVIO ÓPTICO'),
+                                                array('key' => 'oft_retina_p_post', 'label' => 'RETINA P. POST.'),
+                                                array('key' => 'oft_retina_periferica', 'label' => 'RETINA PERIFÉRICA')
                                             );
+                                            $fondo_opts = array('ok' => 'OK', 'diferido' => 'DIFERIDO', 'otro' => 'OTRO');
                                         ?>
                                         <div class="row" style="margin-top:8px;">
                                             <?php foreach (array('od' => 'OD', 'os' => 'OS') as $eye => $eye_label): ?>
                                             <div class="col-sm-6">
                                                 <div style="font-weight:700;border-bottom:1px solid #e6e8ee;margin-bottom:8px;"><?php echo $eye_label; ?></div>
                                                 <?php foreach ($fondo_rows as $fondo): ?>
-                                                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-                                                    <span style="width:150px;flex:0 0 150px;font-size:13px;"><?php echo $fondo['label']; ?></span>
-                                                    <input class="form-control" onchange="updateConsulta('<?php echo $fondo['key']; ?>_<?php echo $eye; ?>',<?php echo $aid; ?>,this.value)" value="<?php echo htmlspecialchars($details[$fondo['key'].'_'.$eye]); ?>">
+                                                <?php
+                                                    $fondo_raw = $details[$fondo['key'].'_'.$eye];
+                                                    $fondo_nota = '';
+                                                    if ($fondo_raw == '' || $fondo_raw == 'ok') {
+                                                        $fondo_current = 'ok';
+                                                    } elseif ($fondo_raw == 'diferido') {
+                                                        $fondo_current = 'diferido';
+                                                    } else {
+                                                        $fondo_current = 'otro';
+                                                        $fondo_nota = ($fondo_raw == 'otro') ? '' : $fondo_raw;
+                                                    }
+                                                    $fondo_field = $fondo['key'].'_'.$eye;
+                                                    $fondo_note_id = 'fondo_nota_'.$fondo['key'].'_'.$eye.'_'.$aid;
+                                                ?>
+                                                <div style="margin-bottom:8px;">
+                                                    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                                                        <span style="font-size:12px;letter-spacing:.3px;"><?php echo $fondo['label']; ?></span>
+                                                        <span style="white-space:nowrap;">
+                                                            <?php foreach ($fondo_opts as $opt_val => $opt_label): ?>
+                                                            <label style="margin:0 8px 0 0;font-weight:400;color:#047bf8;">
+                                                                <input type="radio" name="fondo_<?php echo $fondo_field; ?>_<?php echo $aid; ?>" value="<?php echo $opt_val; ?>" <?php echo $fondo_current == $opt_val ? 'checked' : ''; ?> onchange="setFondoOpcion('<?php echo $fondo_field; ?>',<?php echo $aid; ?>,this.value,'<?php echo $fondo_note_id; ?>')">
+                                                                <?php echo $opt_label; ?>
+                                                            </label>
+                                                            <?php endforeach; ?>
+                                                        </span>
+                                                    </div>
+                                                    <input id="<?php echo $fondo_note_id; ?>" class="form-control" placeholder="Nota" style="margin-top:4px;<?php echo $fondo_current == 'otro' ? '' : 'display:none;'; ?>" onchange="updateConsulta('<?php echo $fondo_field; ?>',<?php echo $aid; ?>,this.value.trim() !== '' ? this.value : 'otro')" value="<?php echo htmlspecialchars($fondo_nota); ?>">
                                                 </div>
                                                 <?php endforeach; ?>
                                             </div>
@@ -756,6 +781,19 @@ var app = '<?php echo base64_decode($id_);?>';
                                     <?php endif; ?>
                                 </div>
                                 <script>
+                                if (typeof window.setFondoOpcion !== 'function') {
+                                    window.setFondoOpcion = function(field, appId, value, noteId) {
+                                        var note = document.getElementById(noteId);
+                                        if (!note) return;
+                                        if (value === 'otro') {
+                                            note.style.display = 'block';
+                                            updateConsulta(field, appId, note.value.trim() !== '' ? note.value : 'otro');
+                                        } else {
+                                            note.style.display = 'none';
+                                            updateConsulta(field, appId, value);
+                                        }
+                                    };
+                                }
                                 if (typeof window.copiarAutorrefractometro !== 'function') {
                                     window.copiarAutorrefractometro = function(appId) {
                                         var ojos = ['od', 'os'];
