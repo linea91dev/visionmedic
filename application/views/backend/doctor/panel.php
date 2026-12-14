@@ -335,60 +335,27 @@
 		    </div>
 		</div>
 
-        <script src="https://rawgit.com/nnnick/Chart.js/v1.0.2/Chart.min.js"></script>
+        <script src="<?php echo base_url();?>public/assets/theme/js/chart.js/Chart.min.js"></script>
 	<script>
-	    Chart.types.Bar.extend({
-            name: "BarAlt",
-            initialize: function (data) {
-                Chart.types.Bar.prototype.initialize.apply(this, arguments);
-                if (this.options.curvature !== undefined && this.options.curvature <= 1) 
-                {
-                    var rectangleDraw = this.datasets[0].bars[0].draw;
-                    var self = this;
-                    var radius = this.datasets[0].bars[0].width * this.options.curvature * 0.5;
-                    this.datasets.forEach(function (dataset) {
-                        dataset.bars.forEach(function (bar) {
-                            bar.draw = function () {
-                                var y = bar.y;
-                                bar.y = Math.min(bar.y + radius, self.scale.endPoint - 1);
-                                var barRadius = (bar.y - y);
-                                rectangleDraw.apply(bar, arguments);
-                                Chart.helpers.drawRoundedRectangle(self.chart.ctx, bar.x - bar.width / 2, bar.y - barRadius + 1, bar.width, bar.height, barRadius);
-                                ctx.fill();
-                                bar.y = y;
-                            }
-                        })
-                    })
+        var ctx = document.getElementById("myChart").getContext("2d");
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: [<?php $week = $this->crud_model->date_week(date('Y-m-d')); foreach($week as $w){ echo substr($w, -2).','; } ?>],
+                datasets: [{
+                    backgroundColor: "<?php echo $this->db->get_where('clinic', array('clinic_id' => $this->session->userdata('current_clinic')))->row()->theme?>",
+                    data: [<?php $week = $this->crud_model->date_week(date('Y-m-d')); foreach($week as $w){ echo $this->crud_model->fill_week($w).','; } ?>]
+                }]
+            },
+            options: {
+                legend: { display: false },
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    yAxes: [{ ticks: { beginAtZero: true } }],
+                    xAxes: [{ gridLines: { display: false } }]
                 }
             }
-        });
-        var lineChartData = {
-        labels:[<?php $week = $this->crud_model->date_week(date('Y-m-d'));
-                foreach($week as $w)
-                {
-
-                    echo substr($w, -2).',';
-
-                }
-        ?>],
-                datasets: [
-                {
-                    fillColor: "<?php echo $this->db->get_where('clinic', array('clinic_id' => $this->session->userdata('current_clinic')))->row()->theme?>",
-                    strokeColor: "<?php echo $this->db->get_where('clinic', array('clinic_id' => $this->session->userdata('current_clinic')))->row()->theme?>",
-                    data: [<?php $week = $this->crud_model->date_week(date('Y-m-d'));
-                                foreach($week as $w)
-                                {
-
-                                    echo $this->crud_model->fill_week($w).',';
-
-                                }
-                        ?>]
-                }
-            ]
-        };
-        var ctx = document.getElementById("myChart").getContext("2d");
-        var myLine = new Chart(ctx).BarAlt(lineChartData, {
-            curvature: 1
         });
 	</script>
     <?php else: ?>
@@ -464,60 +431,27 @@
 		</div>
 
 
-        <script src="https://rawgit.com/nnnick/Chart.js/v1.0.2/Chart.min.js"></script>
+        <script src="<?php echo base_url();?>public/assets/theme/js/chart.js/Chart.min.js"></script>
 	<script>
-	    Chart.types.Bar.extend({
-            name: "BarAlt",
-            initialize: function (data) {
-                Chart.types.Bar.prototype.initialize.apply(this, arguments);
-                if (this.options.curvature !== undefined && this.options.curvature <= 1) 
-                {
-                    var rectangleDraw = this.datasets[0].bars[0].draw;
-                    var self = this;
-                    var radius = this.datasets[0].bars[0].width * this.options.curvature * 0.5;
-                    this.datasets.forEach(function (dataset) {
-                        dataset.bars.forEach(function (bar) {
-                            bar.draw = function () {
-                                var y = bar.y;
-                                bar.y = Math.min(bar.y + radius, self.scale.endPoint - 1);
-                                var barRadius = (bar.y - y);
-                                rectangleDraw.apply(bar, arguments);
-                                Chart.helpers.drawRoundedRectangle(self.chart.ctx, bar.x - bar.width / 2, bar.y - barRadius + 1, bar.width, bar.height, barRadius);
-                                ctx.fill();
-                                bar.y = y;
-                            }
-                        })
-                    })
+        var ctx = document.getElementById("myChart").getContext("2d");
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: [<?php $week = $this->crud_model->date_week(date('Y-m-d')); foreach($week as $w){ echo substr($w, -2).','; } ?>],
+                datasets: [{
+                    backgroundColor: "<?php echo $this->db->get_where('clinic', array('clinic_id' => $this->session->userdata('current_clinic')))->row()->theme?>",
+                    data: [<?php $week = $this->crud_model->date_week(date('Y-m-d')); foreach($week as $w){ echo $this->crud_model->fill_week_sop($w).','; } ?>]
+                }]
+            },
+            options: {
+                legend: { display: false },
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    yAxes: [{ ticks: { beginAtZero: true } }],
+                    xAxes: [{ gridLines: { display: false } }]
                 }
             }
-        });
-        var lineChartData = {
-        labels:[<?php $week = $this->crud_model->date_week(date('Y-m-d'));
-                foreach($week as $w)
-                {
-
-                    echo substr($w, -2).',';
-
-                }
-        ?>],
-                datasets: [
-                {
-                    fillColor: "<?php echo $this->db->get_where('clinic', array('clinic_id' => $this->session->userdata('current_clinic')))->row()->theme?>",
-                    strokeColor: "<?php echo $this->db->get_where('clinic', array('clinic_id' => $this->session->userdata('current_clinic')))->row()->theme?>",
-                    data: [<?php $week = $this->crud_model->date_week(date('Y-m-d'));
-                                foreach($week as $w)
-                                {
-
-                                    echo $this->crud_model->fill_week_sop($w).',';
-
-                                }
-                        ?>]
-                }
-            ]
-        };
-        var ctx = document.getElementById("myChart").getContext("2d");
-        var myLine = new Chart(ctx).BarAlt(lineChartData, {
-            curvature: 1
         });
 	</script>
     <?php endif;?>
