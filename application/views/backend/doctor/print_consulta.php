@@ -142,7 +142,7 @@
         array('Ref. final', 'rf'),
         array('Ref. cicloplégica', 'rc')
     );
-    $fondo = base64_encode(file_get_contents(dirname(__FILE__).'/receta_fondo.jpg'));
+    $logo = base64_encode(file_get_contents(dirname(__FILE__).'/logo_vision.png'));
 ?>
 <!DOCTYPE html>
 <html>
@@ -150,80 +150,64 @@
     <meta charset="utf-8">
     <title>Consulta</title>
     <style>
-        @page { size: letter; margin: 0; }
-        html, body { margin: 0; padding: 0; background: #fff; }
-        .sheet {
-            position: relative;
-            width: 7.05in;
-            height: 10.8in;
-            margin: 0.08in auto 0;
-            overflow: hidden;
-            page-break-after: always;
-        }
-        .sheet:last-child { page-break-after: auto; }
-        .sheet .fondo {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-        }
-        .dato {
-            position: absolute;
-            z-index: 1;
-            font-family: Arial, Helvetica, sans-serif;
-            color: #1a1a1a;
-        }
-        .paciente {
-            left: 23.2%;
-            top: 17.3%;
-            width: 68%;
-            font-size: 15pt;
-            line-height: 1;
-        }
-        .fecha {
-            left: 19.8%;
-            top: 26.0%;
-            width: 70%;
-            font-size: 15pt;
-            line-height: 1;
-        }
-        .cuerpo {
-            left: 7%;
-            top: 34.4%;
-            width: 86%;
-            height: 46%;
-            font-size: 9pt;
-            line-height: 1.3;
-            overflow: hidden;
-        }
-        .bloque { margin: 0 0 6px 0; }
-        .bloque h2 { font-size: 10pt; margin: 8px 0 3px; padding: 0; border-bottom: 1px solid #1a1a1a; }
-        .bloque table { width: 100%; border-collapse: collapse; margin: 0; }
-        .bloque td, .bloque th { border: 1px solid #c5c5c5; padding: 2px 4px; vertical-align: top; font-size: 8pt; }
-        .bloque th { text-align: left; font-weight: 700; }
-        .eye { width: 36px; font-weight: bold; text-align: center; }
-        #fuente { position: absolute; left: -10000px; top: 0; width: 6.06in; }
+        @page { size: letter; margin: 0.45in; }
+        html, body { margin: 0; padding: 0; background: #fff; color: #1a1a1a; font-family: Arial, Helvetica, sans-serif; font-size: 10px; }
+        .pagina { max-width: 7.6in; margin: 0 auto; }
+        .cabecera { display: table; width: 100%; border-bottom: 4px solid #207DC2; padding-bottom: 8px; margin-bottom: 10px; }
+        .cabecera .izq, .cabecera .der { display: table-cell; vertical-align: middle; }
+        .cabecera .der { text-align: right; width: 220px; }
+        .cabecera h1 { margin: 0; font-size: 20px; letter-spacing: 1px; color: #207DC2; }
+        .cabecera .linea { height: 3px; width: 120px; background: #129C4E; margin-top: 4px; }
+        .logo { width: 200px; height: auto; }
+        .meta { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+        .meta td { border: none; padding: 2px 8px 2px 0; vertical-align: top; }
+        .meta .lbl { color: #207DC2; font-weight: 700; width: 78px; }
+        .bloque { margin: 0 0 8px 0; }
+        .bloque h2 { font-size: 11px; margin: 10px 0 4px; padding: 3px 6px; color: #fff; background: #207DC2; border-left: 5px solid #129C4E; }
+        .bloque table { width: 100%; border-collapse: collapse; }
+        .bloque td, .bloque th { border: 1px solid #c5d7e8; padding: 3px 5px; vertical-align: top; }
+        .bloque th { text-align: left; font-weight: 700; color: #207DC2; background: #f3f9fd; }
+        .eye { width: 36px; font-weight: bold; text-align: center; color: #129C4E; }
         @media print {
             html, body { background: #fff; }
-            .sheet { margin: 0.08in auto 0; }
         }
     </style>
 </head>
-<body>
+<body onload="window.print()">
 <?php if (!$cita || !$patient): ?>
     <p>No se encontró la cita.</p>
 <?php else: ?>
-    <div id="pages"></div>
-    <div id="fuente">
-    <div class="bloque">
-        ID <?php echo $h($patient->patient_id); ?> · No. <?php echo $h($cita->appointment_id); ?><?php if ($edad !== ''): ?> · <?php echo $h($edad); ?><?php endif; ?><br>
-        <?php if ($tels !== ''): ?>Tels <?php echo $h($tels); ?><?php endif; ?>
-        <?php if ($profesion !== ''): ?> · Profesión <?php echo $h($profesion); ?><?php endif; ?>
-        <?php if ($refiere !== ''): ?> · Refiere <?php echo $h($refiere); ?><?php endif; ?>
-        <?php if ($doctor !== ''): ?><br>Médico <?php echo $h($doctor); ?><?php endif; ?>
+    <div class="pagina">
+    <div class="cabecera">
+        <div class="izq">
+            <h1>CONSULTA</h1>
+            <div class="linea"></div>
+        </div>
+        <div class="der">
+            <img class="logo" alt="Visión Medic" src="data:image/png;base64,<?php echo $logo; ?>">
+        </div>
     </div>
+    <table class="meta">
+        <tr>
+            <td class="lbl">FECHA</td><td><?php echo $h($fecha); ?></td>
+            <td class="lbl">ID PAC.</td><td><?php echo $h($patient->patient_id); ?></td>
+        </tr>
+        <tr>
+            <td class="lbl">NOMBRE</td><td colspan="3"><?php echo $h($nombre); ?></td>
+        </tr>
+        <tr>
+            <td class="lbl">EDAD</td><td><?php echo $h($edad); ?></td>
+            <td class="lbl">NO.</td><td><?php echo $h($cita->appointment_id); ?></td>
+        </tr>
+        <tr>
+            <td class="lbl">TELS</td><td><?php echo $h($tels); ?></td>
+            <td class="lbl">PROFESIÓN</td><td><?php echo $h($profesion); ?></td>
+        </tr>
+        <tr>
+            <td class="lbl">MÉDICO</td><td><?php echo $h($doctor); ?></td>
+            <td class="lbl">REFIERE</td><td><?php echo $h($refiere); ?></td>
+        </tr>
+    </table>
 
     <div class="bloque"><h2>MOTIVO DE CONSULTA</h2><?php echo $txt(isset($cita->comment) ? $cita->comment : ''); ?></div>
     <div class="bloque"><h2>HEA</h2><?php echo $txt(isset($cita->ef) ? $cita->ef : ''); ?></div>
@@ -463,39 +447,6 @@
     </div>
     <?php endif; ?>
     </div>
-    <script>
-    (function() {
-        var fuente = document.getElementById('fuente');
-        var pages = document.getElementById('pages');
-        var nodos = Array.prototype.slice.call(fuente.children);
-        var fondo = <?php echo json_encode('data:image/jpeg;base64,'.$fondo); ?>;
-        var paciente = <?php echo json_encode($nombre); ?>;
-        var fecha = <?php echo json_encode($fecha); ?>;
-        function nuevaHoja() {
-            var sheet = document.createElement('div');
-            sheet.className = 'sheet';
-            sheet.innerHTML = '<img class="fondo" alt="" src="' + fondo + '">'
-                + '<div class="dato paciente"></div>'
-                + '<div class="dato fecha"></div>'
-                + '<div class="dato cuerpo"></div>';
-            sheet.querySelector('.paciente').textContent = paciente;
-            sheet.querySelector('.fecha').textContent = fecha;
-            pages.appendChild(sheet);
-            return sheet.querySelector('.cuerpo');
-        }
-        var cuerpo = nuevaHoja();
-        nodos.forEach(function(nodo) {
-            cuerpo.appendChild(nodo);
-            if (cuerpo.scrollHeight > cuerpo.clientHeight + 1) {
-                cuerpo.removeChild(nodo);
-                cuerpo = nuevaHoja();
-                cuerpo.appendChild(nodo);
-            }
-        });
-        fuente.parentNode.removeChild(fuente);
-        setTimeout(function() { window.print(); }, 400);
-    })();
-    </script>
 <?php endif; ?>
 </body>
 </html>
