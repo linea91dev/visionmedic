@@ -52,8 +52,8 @@ var app = '<?php echo base64_decode($id_);?>';
             </div>
         </div>
         <?php endif;?>
-        <div class="col-sm-4">
-            <div class="" id="sticky">
+        <div class="col-sm-12">
+            <div class="">
                 <div class="card-widget" style="border: 1px solid #c6c6cc;">
                     <h4 class="panel-content-title">Paciente</h4>
                     <span class="app-divider2"></span>
@@ -141,7 +141,7 @@ var app = '<?php echo base64_decode($id_);?>';
             </div>
         </div>
 
-        <div class="col-sm-8">
+        <div class="col-sm-12">
             <div id="graphics" style="display:none">
                 <?php if($gen != "M" ):?>
                 <div class="col-sm-12">
