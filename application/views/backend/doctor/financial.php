@@ -55,7 +55,7 @@
             
             <div class="col-sm-4">
                 <div class="balance-widget">
-                    <h4 class="balance-title">Balance actual al 
+                    <h4 class="balance-title" id="finBalanceTitle">Balance actual al 
                         <?php setlocale(LC_TIME, "spanish");
                             $mi_fecha = date('Y/m/d');
                             $mi_fecha = str_replace("/", "-", $mi_fecha);			
@@ -64,7 +64,7 @@
                             echo $Mes_Anyo;?>
                     </h4>
                 <span class="app-divider2"></span>
-                    <h1 style="    font-family: 'CircularStd', sans-serif; font-weight: 800; color: #ffca07;"><?php echo $mon;?> <?php echo $this->crud_model->get_balance();?></h1>
+                    <h1 id="finBalance" style="    font-family: 'CircularStd', sans-serif; font-weight: 800; color: #ffca07;"><?php echo $mon;?> <?php echo $this->crud_model->get_balance();?></h1>
                 </div>
                 <form action="<?php echo base_url();?>doctor/financial/create" method="POST" enctype="multipart/form-data">
                     <div class="card-widget">
@@ -208,6 +208,13 @@
                 autoclose: true,
                 orientation: "bottom auto",
                 container: "body"
+            });
+            $('#user_data').on('xhr.dt', function(e, settings, json) {
+                if (!json || typeof json.balance === 'undefined') return;
+                $('#finBalance').text('<?php echo $mon; ?> ' + json.balance);
+                if (json.balance_label) {
+                    $('#finBalanceTitle').text(json.balance_label);
+                }
             });
             $('#finFiltrar').on('click', function() {
                 $('#user_data').DataTable().ajax.reload();

@@ -4442,7 +4442,17 @@ class Doctor extends Drive
             'rx_rec_filtro', 'rx_rec_antireflejo', 'rx_rec_polarizado', 'rx_rec_polarizado_nota',
             'rx_rec_policarbonato', 'rx_rec_sol', 'rx_rec_tenido', 'rx_rec_tenido_nota',
             'rx_rec_transitions', 'rx_rec_transitions_nota', 'rx_rec_otros',
-            'rx_contacto'
+            'rx_contacto',
+            'lc_comentario',
+            'lc_final_od_esf', 'lc_final_od_cil', 'lc_final_od_eje', 'lc_final_od_prisma', 'lc_final_od_base',
+            'lc_final_os_esf', 'lc_final_os_cil', 'lc_final_os_eje', 'lc_final_os_prisma', 'lc_final_os_base',
+            'lc_add_od_esf', 'lc_add_od_cil', 'lc_add_od_eje', 'lc_add_od_prisma', 'lc_add_od_base',
+            'lc_add_os_esf', 'lc_add_os_cil', 'lc_add_os_eje', 'lc_add_os_prisma', 'lc_add_os_base',
+            'lc_dip',
+            'lc_lente_monofocal', 'lc_lente_progresivo', 'lc_lente_bifocal', 'lc_lente_otro',
+            'lc_rec_filtro', 'lc_rec_antireflejo', 'lc_rec_polarizado', 'lc_rec_polarizado_nota',
+            'lc_rec_policarbonato', 'lc_rec_sol', 'lc_rec_tenido', 'lc_rec_tenido_nota',
+            'lc_rec_transitions', 'lc_rec_transitions_nota', 'lc_rec_otros'
        );
 
        if (in_array($cl, $oft_fields, true)) {

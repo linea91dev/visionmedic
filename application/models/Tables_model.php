@@ -20,7 +20,11 @@ class Tables_model extends CI_Model
             "recordsTotal"              =>      $this->GetAllData($table,$param1, $param2, $param3),  
             "recordsFiltered"           =>      $this->GetFilteredData($table,$param1, $param2, $param3),  
             "data"                      =>      $data  
-        );  
+        );
+        if ($table == 'financial') {
+            $output['balance'] = $this->financial_balance();
+            $output['balance_label'] = $this->financial_balance_label();
+        }
         
         echo json_encode($output); 
     }
@@ -543,19 +547,56 @@ class Tables_model extends CI_Model
            return $data;
     }
     
-    function financial_date_range()
+    function financial_dates()
     {
         $desde = isset($_POST['fecha1']) ? trim($_POST['fecha1']) : '';
         $hasta = isset($_POST['fecha2']) ? trim($_POST['fecha2']) : '';
-        $desde_ok = preg_match('/^\d{2}\/\d{2}\/\d{4}$/', $desde) && checkdate((int) substr($desde, 3, 2), (int) substr($desde, 0, 2), (int) substr($desde, 6, 4));
-        $hasta_ok = preg_match('/^\d{2}\/\d{2}\/\d{4}$/', $hasta) && checkdate((int) substr($hasta, 3, 2), (int) substr($hasta, 0, 2), (int) substr($hasta, 6, 4));
-        if ($desde_ok && $hasta_ok) {
-            $this->db->where("str_to_date(date, '%d/%m/%Y') BETWEEN str_to_date(".$this->db->escape($desde).", '%d/%m/%Y') AND str_to_date(".$this->db->escape($hasta).", '%d/%m/%Y')", null, false);
-        } elseif ($desde_ok) {
-            $this->db->where("str_to_date(date, '%d/%m/%Y') >= str_to_date(".$this->db->escape($desde).", '%d/%m/%Y')", null, false);
-        } elseif ($hasta_ok) {
-            $this->db->where("str_to_date(date, '%d/%m/%Y') <= str_to_date(".$this->db->escape($hasta).", '%d/%m/%Y')", null, false);
+        $valid = function($value) {
+            return preg_match('/^\d{2}\/\d{2}\/\d{4}$/', $value) && checkdate((int) substr($value, 3, 2), (int) substr($value, 0, 2), (int) substr($value, 6, 4));
+        };
+        return array(
+            'desde' => $valid($desde) ? $desde : '',
+            'hasta' => $valid($hasta) ? $hasta : ''
+        );
+    }
+
+    function financial_date_range()
+    {
+        $fechas = $this->financial_dates();
+        if ($fechas['desde'] !== '' && $fechas['hasta'] !== '') {
+            $this->db->where("str_to_date(date, '%d/%m/%Y') BETWEEN str_to_date(".$this->db->escape($fechas['desde']).", '%d/%m/%Y') AND str_to_date(".$this->db->escape($fechas['hasta']).", '%d/%m/%Y')", null, false);
+        } elseif ($fechas['desde'] !== '') {
+            $this->db->where("str_to_date(date, '%d/%m/%Y') >= str_to_date(".$this->db->escape($fechas['desde']).", '%d/%m/%Y')", null, false);
+        } elseif ($fechas['hasta'] !== '') {
+            $this->db->where("str_to_date(date, '%d/%m/%Y') <= str_to_date(".$this->db->escape($fechas['hasta']).", '%d/%m/%Y')", null, false);
         }
+    }
+
+    function financial_balance()
+    {
+        $this->db->select("SUM(CASE WHEN type = 1 THEN amount WHEN type = 0 THEN -amount ELSE 0 END) AS total", false);
+        $this->db->from('financial');
+        $this->db->where('clinic_id', $this->session->userdata('current_clinic'));
+        $this->financial_date_range();
+        $row = $this->db->get()->row();
+        $total = ($row && $row->total !== null) ? $row->total : 0;
+        return number_format($total, 2, '.', ',');
+    }
+
+    function financial_balance_label()
+    {
+        $fechas = $this->financial_dates();
+        if ($fechas['desde'] !== '' && $fechas['hasta'] !== '') {
+            return 'Balance del '.$fechas['desde'].' al '.$fechas['hasta'];
+        }
+        if ($fechas['desde'] !== '') {
+            return 'Balance desde '.$fechas['desde'];
+        }
+        if ($fechas['hasta'] !== '') {
+            return 'Balance hasta '.$fechas['hasta'];
+        }
+        setlocale(LC_TIME, 'spanish');
+        return 'Balance actual al '.strftime('%d de %B', strtotime(date('Y-m-d')));
     }
 
     function get_financial($table, $fetch_data,$param1, $param2, $param3)

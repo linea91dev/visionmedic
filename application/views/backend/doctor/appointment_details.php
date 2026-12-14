@@ -256,7 +256,17 @@ var app = '<?php echo base64_decode($id_);?>';
                         'rx_rec_filtro', 'rx_rec_antireflejo', 'rx_rec_polarizado', 'rx_rec_polarizado_nota',
                         'rx_rec_policarbonato', 'rx_rec_sol', 'rx_rec_tenido', 'rx_rec_tenido_nota',
                         'rx_rec_transitions', 'rx_rec_transitions_nota', 'rx_rec_otros',
-                        'rx_contacto'
+                        'rx_contacto',
+                        'lc_comentario',
+                        'lc_final_od_esf', 'lc_final_od_cil', 'lc_final_od_eje', 'lc_final_od_prisma', 'lc_final_od_base',
+                        'lc_final_os_esf', 'lc_final_os_cil', 'lc_final_os_eje', 'lc_final_os_prisma', 'lc_final_os_base',
+                        'lc_add_od_esf', 'lc_add_od_cil', 'lc_add_od_eje', 'lc_add_od_prisma', 'lc_add_od_base',
+                        'lc_add_os_esf', 'lc_add_os_cil', 'lc_add_os_eje', 'lc_add_os_prisma', 'lc_add_os_base',
+                        'lc_dip',
+                        'lc_lente_monofocal', 'lc_lente_progresivo', 'lc_lente_bifocal', 'lc_lente_otro',
+                        'lc_rec_filtro', 'lc_rec_antireflejo', 'lc_rec_polarizado', 'lc_rec_polarizado_nota',
+                        'lc_rec_policarbonato', 'lc_rec_sol', 'lc_rec_tenido', 'lc_rec_tenido_nota',
+                        'lc_rec_transitions', 'lc_rec_transitions_nota', 'lc_rec_otros'
                     );
                     $oft_defaults = array_fill_keys($oft_fields, '');
                     $oft_row = $this->db->get_where('appointment_oftalmology', array('appointment_id' => $details['appointment_id']))->row_array();
@@ -862,7 +872,8 @@ var app = '<?php echo base64_decode($id_);?>';
                                     };
                                 }
                                 if (typeof window.copiarFinalAReceta !== 'function') {
-                                    window.copiarFinalAReceta = function(appId) {
+                                    window.copiarFinalAReceta = function(appId, prefix) {
+                                        prefix = prefix || 'rx';
                                         var ojos = ['od', 'os'];
                                         var partes = [
                                             { origen: 'esf', grupo: 'final', destino: 'esf' },
@@ -874,20 +885,20 @@ var app = '<?php echo base64_decode($id_);?>';
                                         ojos.forEach(function(ojo) {
                                             partes.forEach(function(parte) {
                                                 var origen = document.getElementById('rf_' + ojo + '_' + parte.origen + '_' + appId);
-                                                var destino = document.getElementById('rx_' + parte.grupo + '_' + ojo + '_' + parte.destino + '_' + appId);
+                                                var destino = document.getElementById(prefix + '_' + parte.grupo + '_' + ojo + '_' + parte.destino + '_' + appId);
                                                 if (!origen || !destino) return;
                                                 destino.value = origen.value;
                                                 pendientes++;
                                                 $.ajax({
                                                     url: base_url + 'doctor/patient_app',
                                                     type: 'post',
-                                                    data: { cl: 'rx_' + parte.grupo + '_' + ojo + '_' + parte.destino, id: appId, value: origen.value },
+                                                    data: { cl: prefix + '_' + parte.grupo + '_' + ojo + '_' + parte.destino, id: appId, value: origen.value },
                                                     complete: function() {
                                                         pendientes--;
                                                         if (pendientes === 0 && typeof Swal !== 'undefined') {
                                                             Swal.mixin({ toast: true, position: 'top-right', showConfirmButton: false, timer: 2500 }).fire({
                                                                 type: 'success',
-                                                                title: 'Receta de lentes actualizada'
+                                                                title: prefix === 'lc' ? 'Receta de contacto actualizada' : 'Receta de lentes actualizada'
                                                             });
                                                         }
                                                     }
@@ -1209,14 +1220,23 @@ var app = '<?php echo base64_decode($id_);?>';
                             </div>
                         </div>
                         <?php endif;  ?>
+                        <?php
+                            $rxid = $details['appointment_id'];
+                            $rx_contacto = $details['rx_contacto'] == '' ? 'escleral' : $details['rx_contacto'];
+                            $rx_cards = array(
+                                array('title' => 'Receta de lentes', 'prefix' => 'rx', 'print' => true, 'contacto' => false),
+                                array('title' => 'Receta de lentes de contacto', 'prefix' => 'lc', 'print' => false, 'contacto' => true)
+                            );
+                        ?>
+                        <?php foreach ($rx_cards as $rx_card): ?>
+                        <?php $rxp = $rx_card['prefix']; ?>
                         <div class="card-widget" style="border: 1px solid #c6c6cc;">
-                            <h5 class="panel-content-title">Receta de lentes</h5>
+                            <h5 class="panel-content-title"><?php echo $rx_card['title']; ?></h5>
                             <span class="app-divider2"></span>
-                            <?php $rxid = $details['appointment_id']; $rx_contacto = $details['rx_contacto'] == '' ? 'escleral' : $details['rx_contacto']; ?>
                             <div class="row">
                                 <div class="col-sm-12">
                                     <label>COMENTARIO</label>
-                                    <textarea class="form-control" rows="2" onchange="updateConsulta('rx_comentario',<?php echo $rxid; ?>,this.value)"><?php echo $details['rx_comentario']; ?></textarea>
+                                    <textarea class="form-control" rows="2" onchange="updateConsulta('<?php echo $rxp; ?>_comentario',<?php echo $rxid; ?>,this.value)"><?php echo $details[$rxp.'_comentario']; ?></textarea>
                                 </div>
                                 <div class="col-sm-12" style="margin-top:12px;overflow-x:auto;">
                                     <table class="table table-bordered" style="margin-bottom:0;">
@@ -1239,13 +1259,13 @@ var app = '<?php echo base64_decode($id_);?>';
                                                 <td rowspan="2">
                                                     <b><?php echo $rx_group_label; ?></b>
                                                     <?php if ($rx_group == 'final'): ?>
-                                                    <button type="button" class="btn btn-info btn-sm" style="display:block;margin-top:6px;" onclick="copiarFinalAReceta(<?php echo $rxid; ?>)">Copiar final</button>
+                                                    <button type="button" class="btn btn-info btn-sm" style="display:block;margin-top:6px;" onclick="copiarFinalAReceta(<?php echo $rxid; ?>,'<?php echo $rxp; ?>')">Copiar final</button>
                                                     <?php endif; ?>
                                                 </td>
                                                 <?php endif; ?>
                                                 <td><?php echo $rx_eye_label; ?></td>
-                                                <?php foreach (array('esf' => 'esf', 'cil' => 'cil', 'eje' => 'eje', 'prisma' => 'prisma', 'base' => 'base') as $rx_part): ?>
-                                                <td><input id="rx_<?php echo $rx_group; ?>_<?php echo $rx_eye; ?>_<?php echo $rx_part; ?>_<?php echo $rxid; ?>" class="form-control" onchange="updateConsulta('rx_<?php echo $rx_group; ?>_<?php echo $rx_eye; ?>_<?php echo $rx_part; ?>',<?php echo $rxid; ?>,this.value)" value="<?php echo $details['rx_'.$rx_group.'_'.$rx_eye.'_'.$rx_part]; ?>"></td>
+                                                <?php foreach (array('esf', 'cil', 'eje', 'prisma', 'base') as $rx_part): ?>
+                                                <td><input id="<?php echo $rxp; ?>_<?php echo $rx_group; ?>_<?php echo $rx_eye; ?>_<?php echo $rx_part; ?>_<?php echo $rxid; ?>" class="form-control" onchange="updateConsulta('<?php echo $rxp; ?>_<?php echo $rx_group; ?>_<?php echo $rx_eye; ?>_<?php echo $rx_part; ?>',<?php echo $rxid; ?>,this.value)" value="<?php echo $details[$rxp.'_'.$rx_group.'_'.$rx_eye.'_'.$rx_part]; ?>"></td>
                                                 <?php endforeach; ?>
                                             </tr>
                                             <?php endforeach; ?>
@@ -1255,26 +1275,27 @@ var app = '<?php echo base64_decode($id_);?>';
                                 </div>
                                 <div class="col-sm-12" style="margin-top:12px;">
                                     <b>AUTOREFRACTÓMETRO</b>
-                                    <div style="margin-top:6px;">DIP <input class="form-control" style="display:inline-block;width:140px;margin-left:8px;" onchange="updateConsulta('rx_dip',<?php echo $rxid; ?>,this.value)" value="<?php echo $details['rx_dip']; ?>"></div>
+                                    <div style="margin-top:6px;">DIP <input class="form-control" style="display:inline-block;width:140px;margin-left:8px;" onchange="updateConsulta('<?php echo $rxp; ?>_dip',<?php echo $rxid; ?>,this.value)" value="<?php echo $details[$rxp.'_dip']; ?>"></div>
                                 </div>
                                 <div class="col-sm-6" style="margin-top:12px;">
                                     <b>TIPO DE LENTE</b>
-                                    <div><label><input type="checkbox" <?php echo $details['rx_lente_monofocal'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('rx_lente_monofocal',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> MONOFOCAL</label></div>
-                                    <div><label><input type="checkbox" <?php echo $details['rx_lente_progresivo'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('rx_lente_progresivo',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> PROGRESIVO</label></div>
-                                    <div><label><input type="checkbox" <?php echo $details['rx_lente_bifocal'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('rx_lente_bifocal',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> BIFOCAL</label></div>
-                                    <div><label><input type="checkbox" <?php echo $details['rx_lente_otro'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('rx_lente_otro',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> OTRO</label></div>
+                                    <div><label><input type="checkbox" <?php echo $details[$rxp.'_lente_monofocal'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('<?php echo $rxp; ?>_lente_monofocal',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> MONOFOCAL</label></div>
+                                    <div><label><input type="checkbox" <?php echo $details[$rxp.'_lente_progresivo'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('<?php echo $rxp; ?>_lente_progresivo',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> PROGRESIVO</label></div>
+                                    <div><label><input type="checkbox" <?php echo $details[$rxp.'_lente_bifocal'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('<?php echo $rxp; ?>_lente_bifocal',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> BIFOCAL</label></div>
+                                    <div><label><input type="checkbox" <?php echo $details[$rxp.'_lente_otro'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('<?php echo $rxp; ?>_lente_otro',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> OTRO</label></div>
                                 </div>
                                 <div class="col-sm-6" style="margin-top:12px;">
                                     <b>RECOMENDACIÓN</b>
-                                    <div><label><input type="checkbox" <?php echo $details['rx_rec_filtro'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('rx_rec_filtro',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> FILTRO DE LUZ AZUL</label></div>
-                                    <div><label><input type="checkbox" <?php echo $details['rx_rec_antireflejo'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('rx_rec_antireflejo',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> ANTIREFLEJO</label></div>
-                                    <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;"><label style="margin:0;"><input type="checkbox" <?php echo $details['rx_rec_polarizado'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('rx_rec_polarizado',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> POLARIZADO</label><input class="form-control" style="width:140px;" onchange="updateConsulta('rx_rec_polarizado_nota',<?php echo $rxid; ?>,this.value)" value="<?php echo $details['rx_rec_polarizado_nota']; ?>"></div>
-                                    <div><label><input type="checkbox" <?php echo $details['rx_rec_policarbonato'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('rx_rec_policarbonato',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> POLICARBONATO</label></div>
-                                    <div><label><input type="checkbox" <?php echo $details['rx_rec_sol'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('rx_rec_sol',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> LENTES DE SOL</label></div>
-                                    <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;"><label style="margin:0;"><input type="checkbox" <?php echo $details['rx_rec_tenido'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('rx_rec_tenido',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> TEÑIDO</label><input class="form-control" style="width:140px;" onchange="updateConsulta('rx_rec_tenido_nota',<?php echo $rxid; ?>,this.value)" value="<?php echo $details['rx_rec_tenido_nota']; ?>"></div>
-                                    <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;"><label style="margin:0;"><input type="checkbox" <?php echo $details['rx_rec_transitions'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('rx_rec_transitions',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> TRANSITIONS</label><input class="form-control" style="width:140px;" onchange="updateConsulta('rx_rec_transitions_nota',<?php echo $rxid; ?>,this.value)" value="<?php echo $details['rx_rec_transitions_nota']; ?>"></div>
-                                    <div><label><input type="checkbox" <?php echo $details['rx_rec_otros'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('rx_rec_otros',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> OTROS</label></div>
+                                    <div><label><input type="checkbox" <?php echo $details[$rxp.'_rec_filtro'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('<?php echo $rxp; ?>_rec_filtro',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> FILTRO DE LUZ AZUL</label></div>
+                                    <div><label><input type="checkbox" <?php echo $details[$rxp.'_rec_antireflejo'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('<?php echo $rxp; ?>_rec_antireflejo',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> ANTIREFLEJO</label></div>
+                                    <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;"><label style="margin:0;"><input type="checkbox" <?php echo $details[$rxp.'_rec_polarizado'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('<?php echo $rxp; ?>_rec_polarizado',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> POLARIZADO</label><input class="form-control" style="width:140px;" onchange="updateConsulta('<?php echo $rxp; ?>_rec_polarizado_nota',<?php echo $rxid; ?>,this.value)" value="<?php echo $details[$rxp.'_rec_polarizado_nota']; ?>"></div>
+                                    <div><label><input type="checkbox" <?php echo $details[$rxp.'_rec_policarbonato'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('<?php echo $rxp; ?>_rec_policarbonato',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> POLICARBONATO</label></div>
+                                    <div><label><input type="checkbox" <?php echo $details[$rxp.'_rec_sol'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('<?php echo $rxp; ?>_rec_sol',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> LENTES DE SOL</label></div>
+                                    <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;"><label style="margin:0;"><input type="checkbox" <?php echo $details[$rxp.'_rec_tenido'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('<?php echo $rxp; ?>_rec_tenido',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> TEÑIDO</label><input class="form-control" style="width:140px;" onchange="updateConsulta('<?php echo $rxp; ?>_rec_tenido_nota',<?php echo $rxid; ?>,this.value)" value="<?php echo $details[$rxp.'_rec_tenido_nota']; ?>"></div>
+                                    <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;"><label style="margin:0;"><input type="checkbox" <?php echo $details[$rxp.'_rec_transitions'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('<?php echo $rxp; ?>_rec_transitions',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> TRANSITIONS</label><input class="form-control" style="width:140px;" onchange="updateConsulta('<?php echo $rxp; ?>_rec_transitions_nota',<?php echo $rxid; ?>,this.value)" value="<?php echo $details[$rxp.'_rec_transitions_nota']; ?>"></div>
+                                    <div><label><input type="checkbox" <?php echo $details[$rxp.'_rec_otros'] == '1' ? 'checked' : ''; ?> onchange="updateConsulta('<?php echo $rxp; ?>_rec_otros',<?php echo $rxid; ?>,this.checked ? '1' : '0')"> OTROS</label></div>
                                 </div>
+                                <?php if ($rx_card['contacto']): ?>
                                 <div class="col-sm-12" style="margin-top:12px;">
                                     <b>FINAL EN LENTE DE CONTACTO ESCLERAL O RÍGIDO</b>
                                     <div>
@@ -1282,12 +1303,16 @@ var app = '<?php echo base64_decode($id_);?>';
                                         <label><input type="radio" name="rx_contacto_<?php echo $rxid; ?>" value="rigido" <?php echo $rx_contacto == 'rigido' ? 'checked' : ''; ?> onchange="updateConsulta('rx_contacto',<?php echo $rxid; ?>,this.value)"> RÍGIDO</label>
                                     </div>
                                 </div>
+                                <?php endif; ?>
+                                <?php if ($rx_card['print']): ?>
                                 <div class="col-sm-12">
                                     <hr>
                                     <a class="btn btn-success" target="_blank" href="<?php echo base_url().$appt_base;?>/print_prescription_details/<?php echo $details['appointment_id'];?>/lentes">Imprimir receta de lentes</a>
                                 </div>
+                                <?php endif; ?>
                             </div>
                         </div>
+                        <?php endforeach; ?>
                         <?php if ($this->crud_model->check_item('nutri') == 1000): ?>
                         <div class="card-widget" style="border: 1px solid #c6c6cc;">
                             <h5 class="panel-content-title">Seguimiento nutriológico</h5>
