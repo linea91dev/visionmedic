@@ -861,6 +861,41 @@ var app = '<?php echo base64_decode($id_);?>';
                                         });
                                     };
                                 }
+                                if (typeof window.copiarFinalAReceta !== 'function') {
+                                    window.copiarFinalAReceta = function(appId) {
+                                        var ojos = ['od', 'os'];
+                                        var partes = [
+                                            { origen: 'esf', grupo: 'final', destino: 'esf' },
+                                            { origen: 'cil', grupo: 'final', destino: 'cil' },
+                                            { origen: 'eje', grupo: 'final', destino: 'eje' },
+                                            { origen: 'add', grupo: 'add', destino: 'esf' }
+                                        ];
+                                        var pendientes = 0;
+                                        ojos.forEach(function(ojo) {
+                                            partes.forEach(function(parte) {
+                                                var origen = document.getElementById('rf_' + ojo + '_' + parte.origen + '_' + appId);
+                                                var destino = document.getElementById('rx_' + parte.grupo + '_' + ojo + '_' + parte.destino + '_' + appId);
+                                                if (!origen || !destino) return;
+                                                destino.value = origen.value;
+                                                pendientes++;
+                                                $.ajax({
+                                                    url: base_url + 'doctor/patient_app',
+                                                    type: 'post',
+                                                    data: { cl: 'rx_' + parte.grupo + '_' + ojo + '_' + parte.destino, id: appId, value: origen.value },
+                                                    complete: function() {
+                                                        pendientes--;
+                                                        if (pendientes === 0 && typeof Swal !== 'undefined') {
+                                                            Swal.mixin({ toast: true, position: 'top-right', showConfirmButton: false, timer: 2500 }).fire({
+                                                                type: 'success',
+                                                                title: 'Receta de lentes actualizada'
+                                                            });
+                                                        }
+                                                    }
+                                                });
+                                            });
+                                        });
+                                    };
+                                }
                                 if (typeof window.sendFondoDetalle !== 'function') {
                                     window.sendFondoDetalle = function(appointment_id) {
                                         Swal.fire({
@@ -1165,22 +1200,6 @@ var app = '<?php echo base64_decode($id_);?>';
                                 <br>
                             </div>
                         </div>
-                        <div class="card-widget" style="border: 1px solid #c6c6cc;">
-                            <h5 class="panel-content-title">Detalles de la cita</h5>
-                            <span class="app-divider2"></span>
-                            <div class="row">
-                                <a class="btn btn-success" target="_blank" href="<?php echo base_url().$appt_base;?>/print_dictamen_details/<?php echo $details['appointment_id'];?>">Imprimir
-                                        Historia clínica</a>
-                                <div class="col-sm-12">
-                                    <div class="form-group">
-                                        <b>Historia clínica:</b>
-                                        <textarea cols="80" class="form-control" name="dictamen" id="ckeditor25" rows="25" ><?php  echo $details['dictamen']; ?></textarea>
-                                    </div>
-                                </div>
-                                <br>
-                            </div>
-                        </div>
-
                         <?php if ($this->crud_model->check_item('signs') == 1): ?>
                         <div class="card-widget" style="border: 1px solid #c6c6cc;">
                             <h5 class="panel-content-title">Sígnos vitales</h5>
@@ -1216,10 +1235,17 @@ var app = '<?php echo base64_decode($id_);?>';
                                             <?php foreach (array('final' => 'FINAL', 'add' => 'ADICIÓN') as $rx_group => $rx_group_label): ?>
                                             <?php foreach (array('od' => 'OD', 'os' => 'OS') as $rx_eye => $rx_eye_label): ?>
                                             <tr>
-                                                <?php if ($rx_eye == 'od'): ?><td rowspan="2"><b><?php echo $rx_group_label; ?></b></td><?php endif; ?>
+                                                <?php if ($rx_eye == 'od'): ?>
+                                                <td rowspan="2">
+                                                    <b><?php echo $rx_group_label; ?></b>
+                                                    <?php if ($rx_group == 'final'): ?>
+                                                    <button type="button" class="btn btn-info btn-sm" style="display:block;margin-top:6px;" onclick="copiarFinalAReceta(<?php echo $rxid; ?>)">Copiar final</button>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <?php endif; ?>
                                                 <td><?php echo $rx_eye_label; ?></td>
                                                 <?php foreach (array('esf' => 'esf', 'cil' => 'cil', 'eje' => 'eje', 'prisma' => 'prisma', 'base' => 'base') as $rx_part): ?>
-                                                <td><input class="form-control" onchange="updateConsulta('rx_<?php echo $rx_group; ?>_<?php echo $rx_eye; ?>_<?php echo $rx_part; ?>',<?php echo $rxid; ?>,this.value)" value="<?php echo $details['rx_'.$rx_group.'_'.$rx_eye.'_'.$rx_part]; ?>"></td>
+                                                <td><input id="rx_<?php echo $rx_group; ?>_<?php echo $rx_eye; ?>_<?php echo $rx_part; ?>_<?php echo $rxid; ?>" class="form-control" onchange="updateConsulta('rx_<?php echo $rx_group; ?>_<?php echo $rx_eye; ?>_<?php echo $rx_part; ?>',<?php echo $rxid; ?>,this.value)" value="<?php echo $details['rx_'.$rx_group.'_'.$rx_eye.'_'.$rx_part]; ?>"></td>
                                                 <?php endforeach; ?>
                                             </tr>
                                             <?php endforeach; ?>
@@ -2211,13 +2237,3 @@ new Chart('wfl_boys', {
 <?php endif;?>
 </script>
 
-<script>
-    
-     CKEDITOR.instances.ckeditor25.on('blur', function() {
-        // Obtener el contenido del editor
-        var dictamen = this.getData();
-        
-        // Llamar a la función updateConsulta
-        updateConsulta('dictamen', <?php echo $details['appointment_id']; ?>, dictamen);
-    });
-</script>
