@@ -3214,6 +3214,22 @@ class Staff extends Drive
         $this->load->view('backend/doctor/print_dictamen_details', $page_data);
     }
 
+    function print_consulta($param1 = '')
+    {
+        if ($this->session->userdata('staff_login') != 1)
+        {
+            redirect(base_url(), 'refresh');
+        }
+        $page_data['appointment_id'] = $param1;
+        $html = $this->load->view('backend/doctor/print_consulta', $page_data, TRUE);
+        $this->load->library('M_pdf');
+        $mpdf = new mPDF('utf-8', 'A4');
+        $mpdf->packTableData = true;
+        $mpdf->WriteHTML($html);
+        $mpdf->Output('consulta.pdf', 'I');
+        exit;
+    }
+
 
     function patient_treatment($param1 = '', $param2 = '')
     {

@@ -299,7 +299,10 @@ var app = '<?php echo base64_decode($id_);?>';
                         </div>
                         <?php endif;?>
                         <div class="card-widget" style="border: 1px solid #c6c6cc;">
-                            <h5 class="panel-content-title">Detalles de la cita</h5>
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                                <h5 class="panel-content-title" style="margin:0;">Detalles de la cita</h5>
+                                <a class="btn btn-success btn-sm" target="_blank" href="<?php echo base_url().$appt_base;?>/print_consulta/<?php echo $details['appointment_id'];?>">Imprimir consulta</a>
+                            </div>
                             <span class="app-divider2"></span>
                             <div class="row">
                                 <div class="col-sm-12">
