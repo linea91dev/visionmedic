@@ -266,7 +266,7 @@ var app = '<?php echo base64_decode($id_);?>';
                     $details = array_merge($details, $oft_defaults, $oft_row);
                 ?>
 
-                <div class="tab-pane container " id="c-<?php echo $details['appointment_id']?>">
+                <div class="tab-pane" id="c-<?php echo $details['appointment_id']?>">
 
                     <form action="<?php echo base_url().$appt_base;?>/appointment/finish" method="POST">
                         <input type="hidden" name="appointment_id" id="appointment_id" value="<?php echo $details['appointment_id'];?>">
