@@ -353,13 +353,7 @@ class Doctor extends Drive
             redirect(base_url(), 'refresh');
         }
         $page_data['appointment_id'] = $param1;
-        $html = $this->load->view('backend/doctor/print_consulta', $page_data, TRUE);
-        $this->load->library('M_pdf');
-        $mpdf = new mPDF('utf-8', 'A4');
-        $mpdf->packTableData = true;
-        $mpdf->WriteHTML($html);
-        $mpdf->Output('consulta.pdf', 'I');
-        exit;
+        $this->load->view('backend/doctor/print_consulta', $page_data);
     }
     
     function print_receipt($param1 = '', $param2 = '')

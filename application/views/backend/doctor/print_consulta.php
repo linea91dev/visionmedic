@@ -142,6 +142,7 @@
         array('Ref. final', 'rf'),
         array('Ref. cicloplégica', 'rc')
     );
+    $fondo = base64_encode(file_get_contents(dirname(__FILE__).'/receta_fondo.jpg'));
 ?>
 <!DOCTYPE html>
 <html>
@@ -149,59 +150,94 @@
     <meta charset="utf-8">
     <title>Consulta</title>
     <style>
-        body { font-family: Arial, Helvetica, sans-serif; font-size: 10px; color: #111; }
-        h1 { font-size: 16px; margin: 0 0 8px 0; letter-spacing: 1px; }
-        h2 { font-size: 12px; margin: 12px 0 4px 0; background: #e7eef8; padding: 3px 6px; }
-        table { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
-        td, th { border: 1px solid #b7c3d4; padding: 3px 5px; vertical-align: top; }
-        th { background: #f4f7fb; text-align: left; font-size: 9px; }
-        .meta td { border: none; padding: 1px 6px 1px 0; }
-        .lbl { font-weight: bold; width: 70px; }
+        @page { size: letter; margin: 0; }
+        html, body { margin: 0; padding: 0; background: #fff; }
+        .sheet {
+            position: relative;
+            width: 7.05in;
+            height: 10.8in;
+            margin: 0.08in auto 0;
+            overflow: hidden;
+            page-break-after: always;
+        }
+        .sheet:last-child { page-break-after: auto; }
+        .sheet .fondo {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        .dato {
+            position: absolute;
+            z-index: 1;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #1a1a1a;
+        }
+        .paciente {
+            left: 23.2%;
+            top: 17.3%;
+            width: 68%;
+            font-size: 15pt;
+            line-height: 1;
+        }
+        .fecha {
+            left: 19.8%;
+            top: 26.0%;
+            width: 70%;
+            font-size: 15pt;
+            line-height: 1;
+        }
+        .cuerpo {
+            left: 7%;
+            top: 34.4%;
+            width: 86%;
+            height: 46%;
+            font-size: 9pt;
+            line-height: 1.3;
+            overflow: hidden;
+        }
+        .bloque { margin: 0 0 6px 0; }
+        .bloque h2 { font-size: 10pt; margin: 8px 0 3px; padding: 0; border-bottom: 1px solid #1a1a1a; }
+        .bloque table { width: 100%; border-collapse: collapse; margin: 0; }
+        .bloque td, .bloque th { border: 1px solid #c5c5c5; padding: 2px 4px; vertical-align: top; font-size: 8pt; }
+        .bloque th { text-align: left; font-weight: 700; }
         .eye { width: 36px; font-weight: bold; text-align: center; }
+        #fuente { position: absolute; left: -10000px; top: 0; width: 6.06in; }
+        @media print {
+            html, body { background: #fff; }
+            .sheet { margin: 0.08in auto 0; }
+        }
     </style>
 </head>
 <body>
 <?php if (!$cita || !$patient): ?>
     <p>No se encontró la cita.</p>
 <?php else: ?>
-    <h1>CONSULTA</h1>
-    <table class="meta">
-        <tr>
-            <td class="lbl">FECHA</td><td><?php echo $h($fecha); ?></td>
-            <td class="lbl">ID PAC.</td><td><?php echo $h($patient->patient_id); ?></td>
-        </tr>
-        <tr>
-            <td class="lbl">NOMBRE</td><td colspan="3"><?php echo $h($nombre); ?></td>
-        </tr>
-        <tr>
-            <td class="lbl">EDAD</td><td><?php echo $h($edad); ?></td>
-            <td class="lbl">NO.</td><td><?php echo $h($cita->appointment_id); ?></td>
-        </tr>
-        <tr>
-            <td class="lbl">TELS</td><td><?php echo $h($tels); ?></td>
-            <td class="lbl">PROFESIÓN</td><td><?php echo $h($profesion); ?></td>
-        </tr>
-        <tr>
-            <td class="lbl">MÉDICO</td><td><?php echo $h($doctor); ?></td>
-            <td class="lbl">REFIERE</td><td><?php echo $h($refiere); ?></td>
-        </tr>
-    </table>
+    <div id="pages"></div>
+    <div id="fuente">
+    <div class="bloque">
+        ID <?php echo $h($patient->patient_id); ?> · No. <?php echo $h($cita->appointment_id); ?><?php if ($edad !== ''): ?> · <?php echo $h($edad); ?><?php endif; ?><br>
+        <?php if ($tels !== ''): ?>Tels <?php echo $h($tels); ?><?php endif; ?>
+        <?php if ($profesion !== ''): ?> · Profesión <?php echo $h($profesion); ?><?php endif; ?>
+        <?php if ($refiere !== ''): ?> · Refiere <?php echo $h($refiere); ?><?php endif; ?>
+        <?php if ($doctor !== ''): ?><br>Médico <?php echo $h($doctor); ?><?php endif; ?>
+    </div>
 
-    <h2>MOTIVO DE CONSULTA</h2>
-    <div><?php echo $txt(isset($cita->comment) ? $cita->comment : ''); ?></div>
-    <h2>HEA</h2>
-    <div><?php echo $txt(isset($cita->ef) ? $cita->ef : ''); ?></div>
+    <div class="bloque"><h2>MOTIVO DE CONSULTA</h2><?php echo $txt(isset($cita->comment) ? $cita->comment : ''); ?></div>
+    <div class="bloque"><h2>HEA</h2><?php echo $txt(isset($cita->ef) ? $cita->ef : ''); ?></div>
 
-    <h2>ANTECEDENTES</h2>
+    <div class="bloque"><h2>ANTECEDENTES</h2>
     <table>
         <tr><th style="width:50px;">MD</th><td><?php echo $ant_txt($ants['md']); ?></td></tr>
         <tr><th>QX</th><td><?php echo $ant_txt($ants['qx']); ?></td></tr>
         <tr><th>ALG</th><td><?php echo $ant_txt($ants['alg']); ?></td></tr>
         <tr><th>TRX</th><td><?php echo $ant_txt($ants['trx']); ?></td></tr>
         <tr><th>FAM</th><td><?php echo $ant_txt($ants['fam']); ?></td></tr>
-    </table>
+    </table></div>
 
-    <h2>AGUDEZA VISUAL</h2>
+    <div class="bloque"><h2>AGUDEZA VISUAL</h2>
     <table>
         <tr>
             <th class="eye"></th>
@@ -233,12 +269,14 @@
     </div>
     <?php endif; ?>
 
-    <h2>TONOMETRÍA (MMHG)</h2>
+    </div>
+    <div class="bloque"><h2>TONOMETRÍA (MMHG)</h2>
     <table>
         <tr><th class="eye">OD</th><td><?php echo $h($v('od_pio')); ?></td><th class="eye">OS</th><td><?php echo $h($v('os_pio')); ?></td></tr>
     </table>
 
-    <h2>LÁMPARA DE HENDIDURA</h2>
+    </div>
+    <div class="bloque"><h2>LÁMPARA DE HENDIDURA</h2>
     <table>
         <tr><th></th><th>OD</th><th>OS</th></tr>
         <?php foreach ($lhs_rows as $row): ?>
@@ -250,7 +288,8 @@
         <?php endforeach; ?>
     </table>
 
-    <h2>FONDO DE OJO</h2>
+    </div>
+    <div class="bloque"><h2>FONDO DE OJO</h2>
     <table>
         <tr><th></th><th>OD</th><th>OS</th></tr>
         <?php foreach ($fondo_rows as $row): ?>
@@ -262,7 +301,8 @@
         <?php endforeach; ?>
     </table>
 
-    <h2>REFRACCIÓN</h2>
+    </div>
+    <div class="bloque"><h2>REFRACCIÓN</h2>
     <table>
         <tr><th style="width:120px;"></th><th class="eye"></th><th>ESF - CIL X EJE + ADD</th></tr>
         <?php foreach ($ref_blocks as $block): ?>
@@ -276,7 +316,8 @@
         <?php endforeach; ?>
     </table>
 
-    <h2>QUERATOMETRÍA</h2>
+    </div>
+    <div class="bloque"><h2>QUERATOMETRÍA</h2>
     <table>
         <tr><th class="eye"></th><th>K1</th><th>EJE</th><th>K2</th><th>EJE</th><th>K PROM</th></tr>
         <?php foreach (array('od' => 'OD', 'os' => 'OS') as $eye => $eye_label): ?>
@@ -291,7 +332,8 @@
         <?php endforeach; ?>
     </table>
 
-    <h2>AUTORREFRACTÓMETRO</h2>
+    </div>
+    <div class="bloque"><h2>AUTORREFRACTÓMETRO</h2>
     <table>
         <tr><th class="eye"></th><th>ESF - CIL X EJE</th></tr>
         <?php foreach (array('od' => 'OD', 'os' => 'OS') as $eye => $eye_label): ?>
@@ -308,7 +350,8 @@
     </div>
     <?php endif; ?>
 
-    <h2>IMPRESIÓN CLÍNICA</h2>
+    </div>
+    <div class="bloque"><h2>IMPRESIÓN CLÍNICA</h2>
     <?php
         $dx_lines = array();
         foreach ($plan_dx as $dx) {
@@ -317,7 +360,8 @@
     ?>
     <div><?php echo count($dx_lines) ? $h(implode('; ', $dx_lines)) : 'NR'; ?></div>
 
-    <h2>TRATAMIENTO</h2>
+    </div>
+    <div class="bloque"><h2>TRATAMIENTO</h2>
     <?php
         $tx_rows = array();
         foreach ($plan_tx as $tx) {
@@ -353,10 +397,12 @@
         <?php endforeach; ?>
     </table>
     <?php endif; ?>
+    </div>
 
     <?php if (isset($cita->doctor_comment) && trim($cita->doctor_comment) !== ''): ?>
-    <h2>CONDUCTA</h2>
+    <div class="bloque"><h2>CONDUCTA</h2>
     <div><?php echo nl2br($h($cita->doctor_comment)); ?></div>
+    </div>
     <?php endif; ?>
 
     <?php
@@ -372,7 +418,7 @@
         }
     ?>
     <?php if ($lens_has): ?>
-    <h2>RECETA DE LENTES</h2>
+    <div class="bloque"><h2>RECETA DE LENTES</h2>
     <?php if ($v('rx_comentario') !== ''): ?><div><?php echo nl2br($h($v('rx_comentario'))); ?></div><?php endif; ?>
     <table>
         <tr><th></th><th class="eye"></th><th>ESFERA</th><th>CILINDRO</th><th>EJE</th><th>PRISMA</th><th>BASE</th></tr>
@@ -391,10 +437,11 @@
         <?php endforeach; ?>
     </table>
     <?php if ($v('rx_dip') !== ''): ?><div>DIP <?php echo $h($v('rx_dip')); ?></div><?php endif; ?>
+    </div>
     <?php endif; ?>
 
     <?php if ($lc_has || $v('rx_contacto') !== ''): ?>
-    <h2>RECETA DE LENTES DE CONTACTO</h2>
+    <div class="bloque"><h2>RECETA DE LENTES DE CONTACTO</h2>
     <?php if ($v('lc_comentario') !== ''): ?><div><?php echo nl2br($h($v('lc_comentario'))); ?></div><?php endif; ?>
     <table>
         <tr><th></th><th class="eye"></th><th>ESFERA</th><th>CILINDRO</th><th>EJE</th><th>PRISMA</th><th>BASE</th></tr>
@@ -413,7 +460,42 @@
         <?php endforeach; ?>
     </table>
     <?php if ($v('rx_contacto') !== ''): ?><div><?php echo $v('rx_contacto') == 'rigido' ? 'Rígido' : 'Escleral'; ?></div><?php endif; ?>
+    </div>
     <?php endif; ?>
+    </div>
+    <script>
+    (function() {
+        var fuente = document.getElementById('fuente');
+        var pages = document.getElementById('pages');
+        var nodos = Array.prototype.slice.call(fuente.children);
+        var fondo = <?php echo json_encode('data:image/jpeg;base64,'.$fondo); ?>;
+        var paciente = <?php echo json_encode($nombre); ?>;
+        var fecha = <?php echo json_encode($fecha); ?>;
+        function nuevaHoja() {
+            var sheet = document.createElement('div');
+            sheet.className = 'sheet';
+            sheet.innerHTML = '<img class="fondo" alt="" src="' + fondo + '">'
+                + '<div class="dato paciente"></div>'
+                + '<div class="dato fecha"></div>'
+                + '<div class="dato cuerpo"></div>';
+            sheet.querySelector('.paciente').textContent = paciente;
+            sheet.querySelector('.fecha').textContent = fecha;
+            pages.appendChild(sheet);
+            return sheet.querySelector('.cuerpo');
+        }
+        var cuerpo = nuevaHoja();
+        nodos.forEach(function(nodo) {
+            cuerpo.appendChild(nodo);
+            if (cuerpo.scrollHeight > cuerpo.clientHeight + 1) {
+                cuerpo.removeChild(nodo);
+                cuerpo = nuevaHoja();
+                cuerpo.appendChild(nodo);
+            }
+        });
+        fuente.parentNode.removeChild(fuente);
+        setTimeout(function() { window.print(); }, 400);
+    })();
+    </script>
 <?php endif; ?>
 </body>
 </html>
